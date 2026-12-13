@@ -225,13 +225,14 @@
 
                 <!-- Dropdown Gallery -->
                 <div class="dropdown">
-                    <button class="sikak-nav-link dropdown-toggle bg-transparent border-0 p-0 flex items-center gap-1.5 {{ request()->routeIs('foto*') || request()->routeIs('video*') ? 'active text-[#829AB1]' : '' }}" 
+                    <button class="sikak-nav-link dropdown-toggle bg-transparent border-0 p-0 flex items-center gap-1.5 {{ request()->routeIs('foto*') || request()->routeIs('video*') || request()->routeIs('media.download*') ? 'active text-[#829AB1]' : '' }}" 
                             type="button" data-bs-toggle="dropdown" aria-expanded="false">
                         <span>Gallery</span>
                     </button>
                     <ul class="dropdown-menu dropdown-menu-dark-sikak">
                         <li><a class="dropdown-item" href="{{ route('foto') }}">Foto</a></li>
                         <li><a class="dropdown-item" href="{{ route('video') }}">Video</a></li>
+                        <li><a class="dropdown-item" href="{{ route('media.download') }}">Download</a></li>
                     </ul>
                 </div>
 
@@ -340,6 +341,9 @@
                     </a>
                     <a href="{{ route('video') }}" class="block py-1.5 text-neutral-400 hover:text-[#829AB1] text-decoration-none text-xs">
                         Video Kegiatan
+                    </a>
+                    <a href="{{ route('media.download') }}" class="block py-1.5 text-neutral-400 hover:text-[#829AB1] text-decoration-none text-xs">
+                        Download Dokumen
                     </a>
                 </div>
             </div>
@@ -485,6 +489,7 @@
                         <li><a href="{{ route('old-news') }}" class="hover:text-[#829AB1] transition-colors text-decoration-none text-neutral-400">Berita Kampus</a></li>
                         <li><a href="{{ route('foto') }}" class="hover:text-[#829AB1] transition-colors text-decoration-none text-neutral-400">Dokumentasi Foto</a></li>
                         <li><a href="{{ route('video') }}" class="hover:text-[#829AB1] transition-colors text-decoration-none text-neutral-400">Dokumentasi Video</a></li>
+                        <li><a href="{{ route('media.download') }}" class="hover:text-[#829AB1] transition-colors text-decoration-none text-neutral-400">Pusat Download</a></li>
                         <li><a href="https://portalkemahasiswaan.sikak-methodist.org" target="_blank" class="hover:text-[#829AB1] transition-colors text-decoration-none text-neutral-400">Kemahasiswaan</a></li>
                     </ul>
                 </div>

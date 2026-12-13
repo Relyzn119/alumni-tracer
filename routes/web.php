@@ -5,6 +5,7 @@ use App\Http\Controllers\ApproveController;
 use App\Http\Controllers\BeritaController;
 use App\Http\Controllers\CooperationController;
 use App\Http\Controllers\DosenController;
+use App\Http\Controllers\DownloadController;
 use App\Http\Controllers\ExcelDownload;
 use App\Http\Controllers\ExcelMahasiswaController;
 use App\Http\Controllers\FakultasKemahasiswaanController;
@@ -62,6 +63,7 @@ Route::middleware(['auth', 'user-access:admin'])->group(function () {
     Route::resource("peminatan", PeminatanController::class);
     Route::resource("gallery", GalleryController::class);
     Route::resource("Video", VideoController::class);
+    Route::resource("admin/download", DownloadController::class)->names('admin.download');
     Route::resource("lamaran", LamarkerjaController::class);
     Route::resource('settings', SettingController::class);
     Route::resource('dosen', DosenController::class);
@@ -101,6 +103,8 @@ Route::get('/read/{id}', [viewberitaController::class, 'tampil_berita'])->name('
 Route::get('/view/berita', [viewberitaController::class, 'show'])->name('old-news');
 Route::get('/media/foto', [MediaController::class, 'foto'])->name('foto');
 Route::get('/media/video', [MediaController::class, 'video'])->name('video');
+Route::get('/media/download', [MediaController::class, 'download'])->name('media.download');
+Route::get('/media/download/{id}/unduh', [MediaController::class, 'downloadFile'])->name('media.download.file');
 Route::get('/lowongan', [ViewLowonganController::class, 'index'])->name('lowongan');
 Route::get('/validasi-surat/{id}/pdf', [PDFController::class, 'validasiSuratPdf'])
     ->name('surat.validasi.pdf');
