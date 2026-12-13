@@ -140,6 +140,7 @@ class RegisAlumniController extends Controller
             "nik" => $request->nik,
             "ayah" => $request->ayah,
             "ibu" => $request->ibu,
+            "ipk" => '-',
             "penguji1" => $request->penguji1,
             "penguji2" => $request->penguji2,
             "pembimbing1" => $request->pembimbing1,
@@ -270,6 +271,9 @@ class RegisAlumniController extends Controller
         ]);
         if ($request->filled('yudisium')) {
             $updateData['thn_lulus'] = \Carbon\Carbon::parse($request->yudisium)->format('Y');
+        }
+        if ($data->ipk === null || trim((string) $data->ipk) === '') {
+            $updateData['ipk'] = '-';
         }
         // Cek apakah file baru diupload
         if ($request->hasFile('file') && $request->file('file')->isValid()) {

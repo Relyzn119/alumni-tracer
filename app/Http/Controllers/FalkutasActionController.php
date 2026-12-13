@@ -73,7 +73,7 @@ class FalkutasActionController extends Controller
             "tanggal_lhr" => "required",
             "ayah" => "required",
             "ibu" => "required",
-            "ipk" => "nullable",
+            "ipk" => ["nullable", "string", "max:10", "regex:/^(?:-|(?:[0-3](?:[.,]\\d{1,2})?|4(?:[.,]0{1,2})?))$/"],
             "file" => "mimes:jpg,jpeg,png|max:2048",
             "ktp" => "mimes:jpg,jpeg,png|max:2048",
             "ijazah" => "mimes:jpg,jpeg,png|max:2048",
@@ -103,6 +103,7 @@ class FalkutasActionController extends Controller
             'ijazah.mimes' => 'Format file Ijazah harus jpg, jpeg, png',
             'ijazah.max' => 'Ukuran file Ijazah maksimal 2 MB',
             'ijazah.uploaded' => 'File Ijazah gagal diunggah. Pastikan ukuran file maksimal 2 MB dan koneksi stabil',
+            'ipk.regex' => 'Format IPK tidak valid. Gunakan skala 0.00 - 4.00 (contoh: 3.75) atau kosongkan.',
         ]);
         $fakultas = auth()->user()->fakultas;
         $data = Alumni::create([
@@ -128,7 +129,7 @@ class FalkutasActionController extends Controller
             "tanggal_lhr" => $request->tanggal_lhr,
             "ayah" => $request->ayah,
             "ibu" => $request->ibu,
-            "ipk" => $request->ipk,
+            "ipk" => Alumni::normalizeIpk($request->ipk),
             "nik" => $request->nik,
             "penguji1" => $request->penguji1,
             "penguji2" => $request->penguji2,
@@ -203,14 +204,22 @@ class FalkutasActionController extends Controller
     public function update(Request $request, $id)
     {
         $data = Alumni::findOrFail($id);
+
+        $this->validate($request, [
+            'ipk' => ['nullable', 'string', 'max:10', 'regex:/^(?:-|(?:[0-3](?:[.,]\d{1,2})?|4(?:[.,]0{1,2})?))$/'],
+        ], [
+            'ipk.regex' => 'Format IPK tidak valid. Gunakan skala 0.00 - 4.00 (contoh: 3.75) atau kosongkan.',
+        ]);
+
         // Simpan data yang akan diupdate ke dalam array
         $updateData = $request->only([
             'npm', 'nama', 'stambuk', 'peminatan', 'prodi',
             'thn_lulus', 'sempro', 'semhas', 'mejahijau',
-            'yudisium', 'judul', 'pekerjaan', 'no_alumni', 'ipk', 'tanggal_lhr', 'tempat_lhr',
+            'yudisium', 'judul', 'pekerjaan', 'no_alumni', 'tanggal_lhr', 'tempat_lhr',
             'ayah', 'ibu', 'alamat', 'penguji1', 'penguji2', 'pembimbing1', 'pembimbing2', 'nik', 'provinsi', 'kota', 'kecamatan', 'kelurahan', 'gender',
             'periode_wisuda', 'tahun_wisuda', 'no_hp', 'facebook', 'instagram', 'tiktok',
         ]);
+        $updateData['ipk'] = Alumni::normalizeIpk($request->input('ipk'));
 
         // Cek apakah file baru diupload
         if ($request->hasFile('file') && $request->file('file')->isValid()) {

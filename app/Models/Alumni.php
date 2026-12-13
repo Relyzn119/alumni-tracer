@@ -61,4 +61,25 @@ class Alumni extends Model
     {
         return $this->hasMany(AlumniCareer::class, 'alumni_id');
     }
+
+    /**
+     * Normalize an admin-provided IPK string, returning '-' when empty/unset.
+     */
+    public static function normalizeIpk(?string $value): string
+    {
+        $trimmed = trim((string) $value);
+        if ($trimmed === '' || $trimmed === '-') {
+            return '-';
+        }
+
+        return $trimmed;
+    }
+
+    /**
+     * Display-safe IPK accessor returning '-' when IPK has not been set by admin.
+     */
+    public function getDisplayIpkAttribute(): string
+    {
+        return self::normalizeIpk($this->ipk);
+    }
 }
