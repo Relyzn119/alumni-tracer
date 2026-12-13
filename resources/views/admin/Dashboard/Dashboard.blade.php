@@ -17,35 +17,33 @@
         position: relative;
         border-radius: 14px;
         border: 1px solid var(--tblr-border-color, rgba(98, 105, 118, 0.16));
-        transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1),
-                    box-shadow 0.25s cubic-bezier(0.22, 1, 0.36, 1),
-                    border-color 0.25s ease;
+        transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
     }
 
-    /* Cursor-tracking spotlight glow */
-    .dash-card::before {
+    /* Cursor-tracking spotlight glow on compact KPI cards only */
+    .kpi-card::before {
         content: "";
         position: absolute;
         inset: 0;
         border-radius: inherit;
         pointer-events: none;
         opacity: 0;
-        transition: opacity 0.3s ease;
+        transition: opacity 0.25s ease;
         background: radial-gradient(
-            420px circle at var(--mouse-x, 50%) var(--mouse-y, 50%),
-            rgba(32, 107, 196, 0.11),
+            260px circle at var(--mouse-x, 50%) var(--mouse-y, 50%),
+            rgba(32, 107, 196, 0.12),
             transparent 65%
         );
         z-index: 0;
     }
 
-    .dash-card:hover::before {
+    .kpi-card:hover::before {
         opacity: 1;
     }
 
-    .dash-card:hover {
-        transform: translateY(-4px);
-        box-shadow: 0 14px 30px -12px rgba(15, 23, 42, 0.18);
+    .kpi-card:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 12px 24px -10px rgba(15, 23, 42, 0.16);
         border-color: rgba(32, 107, 196, 0.45);
     }
 
@@ -163,7 +161,7 @@
     @endphp
     <div class="row row-cards mb-4">
         <div class="col-sm-6 col-lg-3">
-            <div class="card dash-card h-100">
+            <div class="card dash-card kpi-card h-100">
                 <div class="card-body">
                     <div class="d-flex align-items-center justify-content-between mb-3">
                         <span class="dash-avatar bg-primary text-white">
@@ -185,7 +183,7 @@
         </div>
 
         <div class="col-sm-6 col-lg-3">
-            <div class="card dash-card h-100">
+            <div class="card dash-card kpi-card h-100">
                 <div class="card-body">
                     <div class="d-flex align-items-center justify-content-between mb-3">
                         <span class="dash-avatar bg-azure text-white">
@@ -205,7 +203,7 @@
         </div>
 
         <div class="col-sm-6 col-lg-3">
-            <div class="card dash-card h-100">
+            <div class="card dash-card kpi-card h-100">
                 <div class="card-body">
                     <div class="d-flex align-items-center justify-content-between mb-3">
                         <span class="dash-avatar bg-green text-white">
@@ -225,7 +223,7 @@
         </div>
 
         <div class="col-sm-6 col-lg-3">
-            <div class="card dash-card h-100">
+            <div class="card dash-card kpi-card h-100">
                 <div class="card-body">
                     <div class="d-flex align-items-center justify-content-between mb-3">
                         <span class="dash-avatar bg-danger text-white">
@@ -485,13 +483,20 @@
 
 @push('graph')
 <script>
-    // 1. Interactive Cursor Spotlight & KPI Count-Up
+    // 1. Lightweight rAF Cursor Spotlight (KPI cards only) & KPI Count-Up
     document.addEventListener("DOMContentLoaded", function() {
-        document.querySelectorAll('.dash-card').forEach(card => {
+        document.querySelectorAll('.kpi-card').forEach(card => {
+            let rafId = null;
             card.addEventListener('mousemove', function(e) {
-                const rect = card.getBoundingClientRect();
-                card.style.setProperty('--mouse-x', (e.clientX - rect.left) + 'px');
-                card.style.setProperty('--mouse-y', (e.clientY - rect.top) + 'px');
+                if (rafId) return;
+                const clientX = e.clientX;
+                const clientY = e.clientY;
+                rafId = requestAnimationFrame(() => {
+                    const rect = card.getBoundingClientRect();
+                    card.style.setProperty('--mouse-x', (clientX - rect.left) + 'px');
+                    card.style.setProperty('--mouse-y', (clientY - rect.top) + 'px');
+                    rafId = null;
+                });
             });
         });
 
@@ -529,77 +534,82 @@
 </script>
 
 <script>
-    // 2. Alumni Per Fakultas & Per Prodi Charts
+    // 2. Alumni Per Fakultas & Per Prodi Charts (Lazy-rendered on tab click)
     document.addEventListener("DOMContentLoaded", function() {
         if (!window.ApexCharts) return;
 
         const fakData = @json($alumniPerFakultas);
         const prodiData = @json($alumniPerProdi);
+        let fakChartRendered = false;
+        let prodiChartRendered = false;
 
-        const fakEl = document.getElementById('chart-alumni-fakultas');
-        if (fakEl && fakData.length > 0) {
-            new ApexCharts(fakEl, {
-                chart: {
-                    type: 'donut',
-                    height: 360,
-                    fontFamily: 'inherit',
-                },
-                series: fakData.map(item => Number(item.total)),
-                labels: fakData.map(item => item.nama_fakultas),
-                colors: ['#206bc4', '#2fb344', '#f59f00', '#ae3ec9', '#d63939', '#0ca678', '#4299e1'],
-                legend: { position: 'bottom' },
-                plotOptions: {
-                    pie: {
-                        donut: {
-                            size: '62%',
-                            labels: {
-                                show: true,
-                                total: {
-                                    show: true,
-                                    label: 'Total Alumni',
+        const fakTabBtn = document.querySelector('[data-bs-target="#fak-chart-tab"]');
+        if (fakTabBtn) {
+            fakTabBtn.addEventListener('shown.bs.tab', function() {
+                if (fakChartRendered) return;
+                const fakEl = document.getElementById('chart-alumni-fakultas');
+                if (fakEl && fakData.length > 0) {
+                    fakChartRendered = true;
+                    new ApexCharts(fakEl, {
+                        chart: {
+                            type: 'donut',
+                            height: 360,
+                            fontFamily: 'inherit',
+                            animations: { enabled: false },
+                        },
+                        series: fakData.map(item => Number(item.total)),
+                        labels: fakData.map(item => item.nama_fakultas),
+                        colors: ['#206bc4', '#2fb344', '#f59f00', '#ae3ec9', '#d63939', '#0ca678', '#4299e1'],
+                        legend: { position: 'bottom' },
+                        plotOptions: {
+                            pie: {
+                                donut: {
+                                    size: '62%',
+                                    labels: {
+                                        show: true,
+                                        total: { show: true, label: 'Total Alumni' }
+                                    }
                                 }
                             }
-                        }
-                    }
-                },
-                tooltip: {
-                    y: { formatter: val => val + ' Alumni' }
+                        },
+                        tooltip: { y: { formatter: val => val + ' Alumni' } }
+                    }).render();
                 }
-            }).render();
+            });
         }
 
-        const prodiEl = document.getElementById('chart-alumni-prodi');
-        if (prodiEl && prodiData.length > 0) {
-            const chartHeight = Math.max(340, prodiData.length * 32);
-            new ApexCharts(prodiEl, {
-                chart: {
-                    type: 'bar',
-                    height: chartHeight,
-                    fontFamily: 'inherit',
-                    toolbar: { show: false }
-                },
-                plotOptions: {
-                    bar: {
-                        horizontal: true,
-                        borderRadius: 4,
-                        barHeight: '62%',
-                    }
-                },
-                series: [
-                    { name: 'Approved', data: prodiData.map(item => Number(item.approved)) },
-                    { name: 'Pending', data: prodiData.map(item => Number(item.pending)) }
-                ],
-                xaxis: {
-                    categories: prodiData.map(item => item.nama_prodi),
-                },
-                colors: ['#0ca678', '#f59f00'],
-                dataLabels: { enabled: true },
-                legend: { position: 'top' },
-                grid: { strokeDashArray: 4 },
-                tooltip: {
-                    y: { formatter: val => val + ' Alumni' }
+        const prodiTabBtn = document.querySelector('[data-bs-target="#prodi-chart-tab"]');
+        if (prodiTabBtn) {
+            prodiTabBtn.addEventListener('shown.bs.tab', function() {
+                if (prodiChartRendered) return;
+                const prodiEl = document.getElementById('chart-alumni-prodi');
+                if (prodiEl && prodiData.length > 0) {
+                    prodiChartRendered = true;
+                    const chartHeight = Math.max(340, prodiData.length * 32);
+                    new ApexCharts(prodiEl, {
+                        chart: {
+                            type: 'bar',
+                            height: chartHeight,
+                            fontFamily: 'inherit',
+                            toolbar: { show: false },
+                            animations: { enabled: false },
+                        },
+                        plotOptions: {
+                            bar: { horizontal: true, borderRadius: 4, barHeight: '62%' }
+                        },
+                        series: [
+                            { name: 'Approved', data: prodiData.map(item => Number(item.approved)) },
+                            { name: 'Pending', data: prodiData.map(item => Number(item.pending)) }
+                        ],
+                        xaxis: { categories: prodiData.map(item => item.nama_prodi) },
+                        colors: ['#0ca678', '#f59f00'],
+                        dataLabels: { enabled: true },
+                        legend: { position: 'top' },
+                        grid: { strokeDashArray: 4 },
+                        tooltip: { y: { formatter: val => val + ' Alumni' } }
+                    }).render();
                 }
-            }).render();
+            });
         }
     });
 </script>
@@ -615,6 +625,7 @@
                 fontFamily: 'inherit',
                 height: 320,
                 toolbar: { show: false },
+                animations: { enabled: false },
             },
             plotOptions: {
                 bar: {
@@ -643,6 +654,7 @@
                 fontFamily: 'inherit',
                 height: 320,
                 toolbar: { show: false },
+                animations: { enabled: false },
             },
             plotOptions: {
                 bar: {
@@ -709,7 +721,7 @@
         const piePalette = ["#206bc4", "#2fb344", "#f59f00", "#d63939", "#ae3ec9", "#0ca678", "#4299e1"];
 
         const cityPieChart = new ApexCharts(document.querySelector("#simple-pie-chart"), {
-            chart: { type: "donut", height: 340, fontFamily: 'inherit' },
+            chart: { type: "donut", height: 340, fontFamily: 'inherit', animations: { enabled: false } },
             series: sortedCityData.map(([, v]) => v),
             labels: sortedCityData.map(([k]) => k),
             colors: piePalette,
@@ -719,7 +731,7 @@
         cityPieChart.render();
 
         const provincePieChart = new ApexCharts(document.querySelector("#provinsi-pie-chart"), {
-            chart: { type: "donut", height: 340, fontFamily: 'inherit' },
+            chart: { type: "donut", height: 340, fontFamily: 'inherit', animations: { enabled: false } },
             series: sortedProvinceData.map(([, v]) => v),
             labels: sortedProvinceData.map(([k]) => k),
             colors: piePalette,
@@ -733,7 +745,8 @@
                 type: 'bar',
                 height: Math.max(360, sortedCityData.length * 28),
                 fontFamily: 'inherit',
-                toolbar: { show: false }
+                toolbar: { show: false },
+                animations: { enabled: false },
             },
             plotOptions: {
                 bar: { horizontal: true, borderRadius: 4 }
@@ -757,7 +770,8 @@
                 type: 'bar',
                 height: Math.max(360, sortedProvinceData.length * 28),
                 fontFamily: 'inherit',
-                toolbar: { show: false }
+                toolbar: { show: false },
+                animations: { enabled: false },
             },
             plotOptions: {
                 bar: { horizontal: true, borderRadius: 4 }

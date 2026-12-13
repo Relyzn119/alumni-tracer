@@ -60,23 +60,16 @@
     <link rel="stylesheet" href="{{ asset('selectbox/dselect.scss') }}">
 
     <style>
-        /* Modern & Interactive Global Admin UI */
-        .sticky-top > header.navbar,
-        .sticky-top .navbar-expand-md .navbar {
-            backdrop-filter: blur(12px);
-            -webkit-backdrop-filter: blur(12px);
-        }
-
+        /* Modern & Responsive Global Admin UI (Lightweight GPU-friendly) */
         .navbar-expand-md .navbar-nav .nav-link {
             border-radius: 10px;
             margin: 2px 3px;
             padding: 0.45rem 0.78rem;
-            transition: background-color 0.2s ease, color 0.2s ease, transform 0.2s ease;
+            transition: background-color 0.15s ease, color 0.15s ease;
         }
 
         .navbar-expand-md .navbar-nav .nav-link:hover {
             background-color: rgba(32, 107, 196, 0.08);
-            transform: translateY(-1px);
         }
 
         .navbar-expand-md .navbar-nav .nav-item.active > .nav-link {
@@ -88,33 +81,17 @@
             border-radius: 12px;
             padding: 0.45rem;
             border: 1px solid var(--tblr-border-color, rgba(98, 105, 118, 0.18));
-            box-shadow: 0 14px 32px -8px rgba(15, 23, 42, 0.18);
-            animation: adminDropdownIn 0.16s ease-out;
+            box-shadow: 0 10px 24px -8px rgba(15, 23, 42, 0.16);
         }
 
         .navbar-expand-md .dropdown-menu .dropdown-item {
             border-radius: 8px;
             padding: 0.48rem 0.85rem;
-            transition: background-color 0.18s ease, transform 0.18s ease, color 0.18s ease;
+            transition: background-color 0.15s ease, color 0.15s ease;
         }
 
         .navbar-expand-md .dropdown-menu .dropdown-item:hover {
             background-color: rgba(32, 107, 196, 0.10);
-            transform: translateX(3px);
-        }
-
-        @keyframes adminDropdownIn {
-            from { opacity: 0; transform: translateY(6px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
-
-        .page-body {
-            animation: adminFadeIn 0.25s ease-out;
-        }
-
-        @keyframes adminFadeIn {
-            from { opacity: 0; }
-            to { opacity: 1; }
         }
 
         .page-body .page-header .page-title {
@@ -122,38 +99,15 @@
             letter-spacing: -0.015em;
         }
 
-        /* Interactive Cards with Cursor Spotlight */
         .page-body .card {
-            position: relative;
             border-radius: 14px;
             border: 1px solid var(--tblr-border-color, rgba(98, 105, 118, 0.16));
-            box-shadow: 0 4px 16px -6px rgba(15, 23, 42, 0.08);
-            transition: border-color 0.22s ease, box-shadow 0.25s ease;
+            box-shadow: 0 2px 10px -4px rgba(15, 23, 42, 0.07);
+            transition: border-color 0.18s ease, box-shadow 0.2s ease;
         }
 
-        .page-body .card:not(.modal .card)::before {
-            content: "";
-            position: absolute;
-            inset: 0;
-            border-radius: inherit;
-            pointer-events: none;
-            opacity: 0;
-            transition: opacity 0.28s ease;
-            background: radial-gradient(
-                440px circle at var(--mouse-x, 50%) var(--mouse-y, 50%),
-                rgba(32, 107, 196, 0.08),
-                transparent 65%
-            );
-            z-index: 0;
-        }
-
-        .page-body .card:not(.modal .card):hover::before {
-            opacity: 1;
-        }
-
-        .page-body .card:not(.modal .card):hover {
-            border-color: rgba(32, 107, 196, 0.35);
-            box-shadow: 0 12px 26px -10px rgba(15, 23, 42, 0.14);
+        .page-body .card:hover {
+            border-color: rgba(32, 107, 196, 0.32);
         }
 
         .page-body .card-header {
@@ -172,10 +126,6 @@
             vertical-align: middle;
         }
 
-        .page-body table.table tbody tr {
-            transition: background-color 0.16s ease, box-shadow 0.16s ease;
-        }
-
         .page-body table.table tbody tr:hover {
             background-color: rgba(32, 107, 196, 0.055) !important;
         }
@@ -183,12 +133,12 @@
         /* Modern Interactive Buttons & Inputs */
         .page-body .btn {
             border-radius: 9px;
-            transition: transform 0.16s ease, box-shadow 0.18s ease, filter 0.18s ease;
+            transition: transform 0.14s ease, box-shadow 0.15s ease;
         }
 
         .page-body .btn:hover:not(:disabled) {
-            transform: translateY(-1.5px);
-            box-shadow: 0 5px 12px -4px rgba(15, 23, 42, 0.22);
+            transform: translateY(-1px);
+            box-shadow: 0 4px 10px -3px rgba(15, 23, 42, 0.2);
         }
 
         .page-body .btn:active:not(:disabled) {
@@ -198,7 +148,7 @@
         .page-body .form-control,
         .page-body .form-select {
             border-radius: 9px;
-            transition: border-color 0.18s ease, box-shadow 0.18s ease;
+            transition: border-color 0.15s ease, box-shadow 0.15s ease;
         }
 
         .page-body .form-control:focus,
@@ -558,15 +508,6 @@
             if (modal && modal.parentElement !== document.body) {
                 document.body.appendChild(modal);
             }
-        });
-
-        // Cursor spotlight effect across all admin cards
-        document.addEventListener('mousemove', function(e) {
-            const card = e.target.closest('.page-body .card');
-            if (!card || card.closest('.modal')) return;
-            const rect = card.getBoundingClientRect();
-            card.style.setProperty('--mouse-x', (e.clientX - rect.left) + 'px');
-            card.style.setProperty('--mouse-y', (e.clientY - rect.top) + 'px');
         });
     </script>
 </body>

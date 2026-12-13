@@ -208,7 +208,7 @@
                                                     <div class="row">
                                                         <div class="col-md-4 text-center mb-3">
                                                             <img src="{{ asset('images/alumni/' . $item->file) }}"
-                                                                alt="Foto Alumni" class="img-fluid rounded w-100 h-auto">
+                                                                alt="Foto Alumni" class="img-fluid rounded w-100 h-auto" loading="lazy">
                                                         </div>
                                                         <div class="col-md-8">
                                                             <table class="table table-bordered">
@@ -377,11 +377,11 @@
                                                             <tr>
                                                                 <td class="text-center">
                                                                     <img src="{{ asset('images/ijazah/' . $item->ijazah) }}"
-                                                                        alt="Ijazah" class="img-fluid w-100 h-auto">
+                                                                        alt="Ijazah" class="img-fluid w-100 h-auto" loading="lazy">
                                                                 </td>
                                                                 <td class="text-center">
                                                                     <img src="{{ asset('images/ktp/' . $item->ktp) }}"
-                                                                        alt="KTP" class="img-fluid w-100 h-auto">
+                                                                        alt="KTP" class="img-fluid w-100 h-auto" loading="lazy">
                                                                 </td>
                                                             </tr>
                                                         </tbody>
