@@ -31,6 +31,7 @@ use App\Http\Controllers\ProdiController;
 use App\Http\Controllers\RegisAlumniController;
 use App\Http\Controllers\SettingController;
 use App\Http\Controllers\TracerController;
+use App\Http\Controllers\TracerKuisionerController;
 use App\Http\Controllers\UserController;
 use App\Http\Controllers\VideoController;
 use App\Http\Controllers\viewberitaController;
@@ -89,6 +90,27 @@ Route::middleware(['auth', 'user-access:admin'])->group(function () {
     Route::resource('kategori-berita', KategoriController::class);
     Route::get('/admin/tracer/{id}/approve', [App\Http\Controllers\TracerController::class, 'approve'])->name('admin.tracer.approve');
     Route::get('/admin/tracer/{id}/pending', [App\Http\Controllers\TracerController::class, 'pending'])->name('admin.tracer.pending');
+
+    // Kuisioner Tracer Builder
+    Route::prefix('admin/kuisioner')->name('admin.kuisioner.')->group(function () {
+        Route::get('/', [TracerKuisionerController::class, 'index'])->name('index');
+        Route::get('/kategori/create', [TracerKuisionerController::class, 'createCategory'])->name('category.create');
+        Route::post('/kategori', [TracerKuisionerController::class, 'storeCategory'])->name('category.store');
+        Route::post('/kategori/reorder', [TracerKuisionerController::class, 'reorderCategories'])->name('category.reorder');
+        Route::post('/kategori/{id}/move/{direction}', [TracerKuisionerController::class, 'moveCategory'])->name('category.move');
+        Route::get('/kategori/{id}', [TracerKuisionerController::class, 'showCategory'])->name('category.show');
+        Route::get('/kategori/{id}/edit', [TracerKuisionerController::class, 'editCategory'])->name('category.edit');
+        Route::put('/kategori/{id}', [TracerKuisionerController::class, 'updateCategory'])->name('category.update');
+        Route::delete('/kategori/{id}', [TracerKuisionerController::class, 'destroyCategory'])->name('category.destroy');
+
+        Route::get('/kategori/{categoryId}/pertanyaan/create', [TracerKuisionerController::class, 'createQuestion'])->name('question.create');
+        Route::post('/kategori/{categoryId}/pertanyaan', [TracerKuisionerController::class, 'storeQuestion'])->name('question.store');
+        Route::post('/kategori/{categoryId}/pertanyaan/reorder', [TracerKuisionerController::class, 'reorderQuestions'])->name('question.reorder');
+        Route::get('/pertanyaan/{id}/edit', [TracerKuisionerController::class, 'editQuestion'])->name('question.edit');
+        Route::put('/pertanyaan/{id}', [TracerKuisionerController::class, 'updateQuestion'])->name('question.update');
+        Route::delete('/pertanyaan/{id}', [TracerKuisionerController::class, 'destroyQuestion'])->name('question.destroy');
+        Route::post('/pertanyaan/{id}/move/{direction}', [TracerKuisionerController::class, 'moveQuestion'])->name('question.move');
+    });
 });
 //Route::get('/home', [App\Http\Controllers\HomeController::class, 'index'])->name('home');
 

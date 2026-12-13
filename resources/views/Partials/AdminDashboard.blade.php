@@ -241,7 +241,7 @@
                                     </div>
                                 </li>
                                 <li
-                                    class="nav-item dropdown {{ request()->routeIs('tracer-alumni.*') ? 'active' : '' }}">
+                                    class="nav-item dropdown {{ request()->routeIs('tracer-alumni.*') || request()->routeIs('admin.kuisioner.*') ? 'active' : '' }}">
                                     <a class="nav-link dropdown-toggle" href="#navbar-help" data-bs-toggle="dropdown"
                                         data-bs-auto-close="outside" role="button" aria-expanded="false">
                                         <span class="nav-link-icon d-md-none d-lg-inline-block">
@@ -255,6 +255,10 @@
                                         <a class="dropdown-item {{ request()->routeIs('tracer-alumni.*') ? 'active' : '' }}"
                                             href="{{ route('tracer-alumni.index') }}">
                                             Alumni
+                                        </a>
+                                        <a class="dropdown-item {{ request()->routeIs('admin.kuisioner.*') ? 'active' : '' }}"
+                                            href="{{ route('admin.kuisioner.index') }}">
+                                            Kuisioner
                                         </a>
                                         <a class="dropdown-item" href="">
                                             Tracer Kedokteran

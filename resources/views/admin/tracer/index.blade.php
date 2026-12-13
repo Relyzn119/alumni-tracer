@@ -135,10 +135,40 @@
                                     </table>
 
                                     <h5 class="fw-bold text-primary">C. Studi Lanjut (Jika Ada)</h5>
-                                    <table class="table table-bordered">
+                                    <table class="table table-bordered mb-4">
                                         <tr><th width="30%">Perguruan Tinggi</th><td>{{ $item->f18b_perguruan_tinggi ?? '-' }}</td></tr>
                                         <tr><th>Program Studi</th><td>{{ $item->f18c_prodi ?? '-' }}</td></tr>
                                     </table>
+
+                                    @if (isset($categories) && $categories->isNotEmpty())
+                                        <h5 class="fw-bold text-primary">D. Seluruh Jawaban Kuisioner Dinamis</h5>
+                                        @foreach ($categories as $cat)
+                                            @if ($cat->questions->isNotEmpty())
+                                                <div class="mb-3">
+                                                    <div class="fw-semibold text-dark mb-1">{{ $cat->judul }}</div>
+                                                    <table class="table table-sm table-bordered mb-2">
+                                                        @foreach ($cat->questions as $q)
+                                                            @php $ans = $item->getAnswer($q->field_key); @endphp
+                                                            @if ($ans !== null && $ans !== '' && $ans !== [])
+                                                                <tr>
+                                                                    <th width="40%">{{ $q->label }}</th>
+                                                                    <td>
+                                                                        @if (is_array($ans))
+                                                                            <pre class="mb-0 small">{{ json_encode($ans, JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT) }}</pre>
+                                                                        @elseif ($q->tipe_field === 'file')
+                                                                            <a href="{{ asset('dokumen/tracer/' . $ans) }}" target="_blank">{{ $ans }}</a>
+                                                                        @else
+                                                                            {{ $ans }}
+                                                                        @endif
+                                                                    </td>
+                                                                </tr>
+                                                            @endif
+                                                        @endforeach
+                                                    </table>
+                                                </div>
+                                            @endif
+                                        @endforeach
+                                    @endif
                                 </div>
                                 <div class="modal-footer">
                                     <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Tutup</button>

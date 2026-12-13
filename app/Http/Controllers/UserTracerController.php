@@ -5,15 +5,20 @@ namespace App\Http\Controllers;
 use App\Models\Alumni;
 use App\Models\AlumniCareer;
 use App\Models\TracerAlumni;
+use App\Models\TracerCategory;
+use App\Models\TracerQuestion;
 use Illuminate\Http\Request;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\File;
+use Illuminate\Support\Str;
 
 class UserTracerController extends Controller
 {
     public function index()
     {
         $user = Auth::user();
-        
+
         // Cek 1: Apakah alumni sudah terdaftar di tabel alumnis berdasarkan NPM?
         $alumni = Alumni::where('npm', $user->npm)->first();
 
@@ -30,7 +35,13 @@ class UserTracerController extends Controller
         $tracer = TracerAlumni::where('alumni_id', $alumni->id)->latest()->first();
         $careers = AlumniCareer::where('alumni_id', $alumni->id)->orderBy('tahun_mulai', 'desc')->get();
 
-        return view('User.Tracer.index', compact('alumni', 'tracer', 'careers'));
+        $categories = TracerCategory::with('activeQuestions')
+            ->where('is_active', true)
+            ->orderBy('urutan')
+            ->orderBy('id')
+            ->get();
+
+        return view('User.Tracer.index', compact('alumni', 'tracer', 'careers', 'categories'));
     }
 
     public function store(Request $request)
@@ -42,62 +53,104 @@ class UserTracerController extends Controller
             return redirect()->back()->with('toast_error', 'Data Alumni Anda belum di-approve Admin.');
         }
 
-        // Validasi dasar
-        $request->validate([
-            'f8_status' => 'required',
-        ], [
-            'f8_status.required' => 'Status saat ini wajib dipilih.',
-        ]);
+        $existingTracer = TracerAlumni::where('alumni_id', $alumni->id)->latest()->first();
+        $existingCustom = $existingTracer?->custom_answers ?? [];
 
-        // Pemetaan eksplisit untuk menghindari error "Array to string conversion"
+        $categories = TracerCategory::with('activeQuestions')
+            ->where('is_active', true)
+            ->orderBy('urutan')
+            ->orderBy('id')
+            ->get();
+
+        $submittedAnswers = $request->input('answers', []);
+        $submittedFiles = $request->file('answers', []);
+        $selectedStatus = (string) ($submittedAnswers['f8_status'] ?? $request->input('f8_status', ''));
+
+        // Validasi dinamis berdasarkan kategori & field aktif yang terlihat untuk status terpilih
+        $rules = [];
+        $messages = [];
+
+        foreach ($categories as $category) {
+            if (!$this->matchesStatusCondition($category->conditional_status, $selectedStatus)) {
+                continue;
+            }
+
+            foreach ($category->activeQuestions as $question) {
+                if (!$this->matchesStatusCondition($question->conditional_status, $selectedStatus)) {
+                    continue;
+                }
+
+                $key = $question->field_key;
+
+                if ($question->tipe_field === 'file') {
+                    $hasExisting = !empty($existingCustom[$key]);
+                    $fileRules = ['nullable', 'file', 'max:10240', 'mimes:jpg,jpeg,png,gif,webp,pdf,doc,docx,xls,xlsx,ppt,pptx,zip,rar'];
+                    if ($question->is_required && !$hasExisting) {
+                        $fileRules[0] = 'required';
+                        $messages["answers.{$key}.required"] = "{$question->label} wajib diunggah.";
+                    }
+                    $rules["answers.{$key}"] = $fileRules;
+                    continue;
+                }
+
+                if ($question->is_required) {
+                    $rules["answers.{$key}"] = 'required';
+                    $messages["answers.{$key}.required"] = "{$question->label} wajib diisi.";
+                }
+            }
+        }
+
+        if (!empty($rules)) {
+            $request->validate($rules, $messages);
+        }
+
+        $customAnswers = is_array($existingCustom) ? $existingCustom : [];
+        $legacyColumns = TracerQuestion::legacyColumns();
         $tracerData = [
             'alumni_id' => $alumni->id,
             'user_id' => $user->id,
-            
-            // Identitas Kuesioner
-            'nik' => $request->nik,
-            'npwp' => $request->npwp,
-            'no_hp' => $request->no_hp,
-            
-            // Soal 1
-            'f8_status' => $request->f8_status,
-            
-            // Soal Bekerja / Wiraswasta
-            'f502_bulan_cari_kerja' => $request->f502_bulan_cari_kerja,
-            'f505_gaji' => $request->f505_gaji,
-            'f5a1_provinsi' => $request->f5a1_provinsi,
-            'f5a2_kabupaten' => $request->f5a2_kabupaten,
-            'f1101_jenis_instansi' => $request->f1101_jenis_instansi,
-            'f1102_instansi_lainnya' => $request->f1102_instansi_lainnya,
-            'f5c_nama_instansi' => $request->f5c_nama_instansi,
-            'f5d_tingkat_instansi' => $request->f5d_tingkat_instansi,
-            'f14_hubungan_studi' => $request->f14_hubungan_studi,
-            'f15_pendidikan_sesuai' => $request->f15_pendidikan_sesuai,
-            
-            // Soal Studi Lanjut
-            'f18a_sumber_biaya_studi' => $request->f18a_sumber_biaya_studi,
-            'f18b_perguruan_tinggi' => $request->f18b_perguruan_tinggi,
-            'f18c_prodi' => $request->f18c_prodi,
-            'f18d_tanggal_masuk' => $request->f18d_tanggal_masuk,
-            'f1201_sumber_dana' => $request->f1201_sumber_dana,
-            'f1202_sumber_dana_lainnya' => $request->f1202_sumber_dana_lainnya,
-            
-            // Matriks (Tercast Otomatis Ke JSON oleh Model TracerAlumni)
-            'f17_kompetensi' => $request->f17,
-            'f21_metode_pembelajaran' => $request->f21_metode,
-            
-            // Soal Mencari Kerja
-            'f301_waktu_cari_kerja' => $request->f301_waktu_cari_kerja,
-            'f4_cara_cari_kerja' => $request->f4_cara_cari_kerja,
-            'f6_jumlah_dilamar' => $request->f6_jumlah_dilamar,
-            'f7_jumlah_respon' => $request->f7_jumlah_respon,
-            'f7a_jumlah_wawancara' => $request->f7a_jumlah_wawancara,
-            'f1001_aktif_cari_kerja' => $request->f1001_aktif_cari_kerja,
-            'f16_alasan_tidak_sesuai' => $request->f16_alasan_tidak_sesuai,
-            
-            // Status Approval Admin
             'status_approval' => 0,
         ];
+
+        foreach ($categories as $category) {
+            foreach ($category->activeQuestions as $question) {
+                $key = $question->field_key;
+
+                if ($question->tipe_field === 'file') {
+                    $uploaded = $submittedFiles[$key] ?? null;
+                    if ($uploaded instanceof UploadedFile && $uploaded->isValid()) {
+                        $directory = public_path('dokumen/tracer');
+                        File::ensureDirectoryExists($directory);
+
+                        if (!empty($customAnswers[$key])) {
+                            $oldPath = public_path('dokumen/tracer/' . $customAnswers[$key]);
+                            if (File::exists($oldPath)) {
+                                File::delete($oldPath);
+                            }
+                        }
+
+                        $ext = strtolower($uploaded->getClientOriginalExtension());
+                        $storedName = 'tracer_' . $alumni->id . '_' . time() . '_' . Str::random(5) . '.' . $ext;
+                        $uploaded->move($directory, $storedName);
+                        $value = $storedName;
+                    } else {
+                        $value = $customAnswers[$key] ?? null;
+                    }
+                } else {
+                    $value = $submittedAnswers[$key] ?? ($request->has($key) ? $request->input($key) : null);
+                }
+
+                $customAnswers[$key] = $value;
+
+                if (in_array($key, $legacyColumns, true)) {
+                    $tracerData[$key] = $value;
+                }
+            }
+        }
+
+        // Pastikan kolom non-nullable f8_status selalu memiliki nilai integer yang valid
+        $tracerData['f8_status'] = (int) ($tracerData['f8_status'] ?? $selectedStatus ?: 0);
+        $tracerData['custom_answers'] = $customAnswers;
 
         // Simpan / update kuesioner tracer
         $tracer = TracerAlumni::updateOrCreate(
@@ -106,22 +159,34 @@ class UserTracerController extends Controller
         );
 
         // Jika status bekerja/wiraswasta (f8_status == 1 atau 3) dan ada nama instansi, catat ke riwayat karir
-        if (in_array($request->f8_status, [1, 3]) && $request->f5c_nama_instansi) {
-            // Set karir lama menjadi tidak aktif (is_current = false)
+        $namaInstansi = $tracerData['f5c_nama_instansi'] ?? null;
+        if (in_array((int) $tracerData['f8_status'], [1, 3], true) && !empty($namaInstansi)) {
             AlumniCareer::where('alumni_id', $alumni->id)->update(['is_current' => false]);
 
-            // Buat record karir baru
             AlumniCareer::create([
                 'alumni_id' => $alumni->id,
                 'tracer_alumni_id' => $tracer->id,
-                'perusahaan' => $request->f5c_nama_instansi,
-                'jenis_instansi' => $request->f1102_instansi_lainnya ?? $request->f1101_jenis_instansi,
-                'lokasi' => trim(($request->f5a1_provinsi ?? '') . ' ' . ($request->f5a2_kabupaten ?? '')),
+                'perusahaan' => $namaInstansi,
+                'jenis_instansi' => $tracerData['f1102_instansi_lainnya'] ?? ($tracerData['f1101_jenis_instansi'] ?? null),
+                'lokasi' => trim(($tracerData['f5a1_provinsi'] ?? '') . ' ' . ($tracerData['f5a2_kabupaten'] ?? '')),
                 'tahun_mulai' => date('Y'),
                 'is_current' => true,
             ]);
         }
 
         return redirect()->route('user.tracer.index')->with('toast_success', 'Kuesioner Tracer Study berhasil dikirim! Menunggu verifikasi Admin.');
+    }
+
+    private function matchesStatusCondition(?array $condition, string $selectedStatus): bool
+    {
+        if (empty($condition)) {
+            return true;
+        }
+
+        if ($selectedStatus === '') {
+            return false;
+        }
+
+        return in_array($selectedStatus, array_map('strval', $condition), true);
     }
 }

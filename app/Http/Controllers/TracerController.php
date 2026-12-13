@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\AlumniCareer;
 use App\Models\TracerAlumni;
+use App\Models\TracerCategory;
 use Illuminate\Http\Request;
 
 class TracerController extends Controller
@@ -15,7 +16,9 @@ class TracerController extends Controller
             ->latest()
             ->get();
 
-        return view('admin.tracer.index', compact('tracers'));
+        $categories = TracerCategory::with('questions')->orderBy('urutan')->orderBy('id')->get();
+
+        return view('admin.tracer.index', compact('tracers', 'categories'));
     }
 
     public function edit($id)
