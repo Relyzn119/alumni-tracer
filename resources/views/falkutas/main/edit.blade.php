@@ -142,9 +142,11 @@
                                         value="{{ $find->thn_lulus }}">
                                 </div>
                                 <div class="mb-3">
-                                    <label for="ipk" class="form-label">IPK</label>
-                                    <input type="text" class="form-control" id="ipk" name="ipk"
-                                        value="{{ $find->ipk }}">
+                                    <label for="ipk" class="form-label">IPK <span class="badge bg-primary-lt ms-1">Khusus Admin Fakultas</span></label>
+                                    <input type="text" class="form-control @error('ipk') is-invalid @enderror" id="ipk" name="ipk"
+                                        placeholder="Contoh: 3.75 (Kosongkan jika belum ada)"
+                                        value="{{ old('ipk', ($find->ipk !== null && $find->ipk !== '-' && $find->ipk !== '') ? $find->ipk : '') }}">
+                                    <div class="form-hint">Jika dikosongkan, IPK otomatis tampil sebagai <strong>-</strong>.</div>
                                 </div>
                                 <div class="mb-3">
                                     <label for="nik" class="form-label">NIK</label>

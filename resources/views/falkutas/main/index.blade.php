@@ -82,6 +82,7 @@
                                 <th>Nama</th>
                                 <th>NPM</th>
                                 <th>Stambuk</th>
+                                <th>IPK</th>
                                 <th>Status</th>
                                 <th>Aksi</th>
 
@@ -96,6 +97,11 @@
                                     <td>{{ $item->nama }}</td>
                                     <td>{{ $item->npm }}</td>
                                     <td>{{ $item->stambuk }}</td>
+                                    <td>
+                                        <span class="badge {{ $item->display_ipk === '-' ? 'bg-secondary-lt' : 'bg-azure-lt' }}">
+                                            {{ $item->display_ipk }}
+                                        </span>
+                                    </td>
                                     <td><span
                                             class="{{ $item->status == 1 ? 'text-teal bg-teal-lt' : 'text-danger bg-red-lt' }}  p-1  font-weight-bold rounded ">{{ $item->status == 1 ? 'Approved' : 'Pending' }}</span>
                                     </td>
@@ -348,7 +354,7 @@
                                                             </tr>
                                                             <tr>
                                                                 <th>IPK</th>
-                                                                <td>{{ $item->ipk ?? '-' }}</td>
+                                                                <td>{{ $item->display_ipk }}</td>
                                                             </tr>
                                                             <tr>
                                                                 <th>Tahun Lulus</th>

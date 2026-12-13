@@ -43,7 +43,7 @@
                         </td>
                         <td>{{ $item->provinsi }},{{ $item->kota }},{{ $item->kecamatan }},{{ $item->kelurahan }}</td>
                         <td>{{ $item->yudisium ? Carbon::parse($item->yudisium)->translatedFormat('d F Y') : '-' }}
-                        <td>{{ $item->ipk }}</td>
+                        <td>{{ $item->display_ipk }}</td>
                         <td>{{ $item->ayah }}</td>
                         <td>{{ $item->ibu }}</td>
                         <td>{{ $item->judul }}</td>

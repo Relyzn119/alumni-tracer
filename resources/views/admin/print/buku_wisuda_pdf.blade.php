@@ -328,7 +328,7 @@
                                             <tr>
                                                 <td class="info-label">IPK</td>
                                                 <td class="info-sep">:</td>
-                                                <td class="info-val">{{ $item->ipk ? str_replace('.', ',', $item->ipk) : '-' }}</td>
+                                                <td class="info-val">{{ $item->display_ipk !== '-' ? str_replace('.', ',', $item->display_ipk) : '-' }}</td>
                                             </tr>
                                             <tr>
                                                 <td class="info-label">Nama Orang Tua</td>

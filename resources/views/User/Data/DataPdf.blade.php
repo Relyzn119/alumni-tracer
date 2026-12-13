@@ -217,7 +217,7 @@
                 </tr>
                 <tr>
                     <th>IPK</th>
-                    <td>{{ $item->ipk ?? '-' }}</td>
+                    <td>{{ $item->display_ipk }}</td>
                 </tr>
                 <tr>
                     <th>Tahun Lulus</th>

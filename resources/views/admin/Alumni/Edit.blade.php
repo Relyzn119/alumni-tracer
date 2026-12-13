@@ -34,6 +34,15 @@
                             class="fa-solid fa-arrow-left me-2"></i>Kembali</a>
                 </div>
                 <div class="card-body">
+                    @if ($errors->any())
+                        <div class="alert alert-danger mb-3">
+                            <ul class="mb-0 ps-3">
+                                @foreach ($errors->all() as $error)
+                                    <li>{{ $error }}</li>
+                                @endforeach
+                            </ul>
+                        </div>
+                    @endif
                     <form action="{{ route('alumni.update', $find->id) }}" method="POST" enctype="multipart/form-data">
                         @method('put')
                         @csrf
@@ -206,7 +215,7 @@
                                         <option value="">Pilih Dosen Penguji 1</option>
                                         @foreach ($dosens as $item)
                                             <option value="{{ $item->id }}"
-                                                {{ $find->dosenpenguji1->nama == $item->nama ? 'selected' : '' }}>
+                                                {{ $find->dosenpenguji1?->nama == $item->nama ? 'selected' : '' }}>
                                                 {{ $item->nama }}</option>
                                         @endforeach
                                     </select>
@@ -217,15 +226,20 @@
                                         <option value="">Pilih Dosen Penguji 2</option>
                                         @foreach ($dosens as $item)
                                             <option value="{{ $item->id }}"
-                                                {{ $find->dosenpenguji2->nama == $item->nama ? 'selected' : '' }}>
+                                                {{ $find->dosenpenguji2?->nama == $item->nama ? 'selected' : '' }}>
                                                 {{ $item->nama }}</option>
                                         @endforeach
                                     </select>
                                 </div>
                                 <div class="mb-3">
-                                    <label for="ipk" class="form-label">IPK</label>
-                                    <input type="text" class="form-control" id="ipk" name="ipk"
-                                        value="{{ $find->ipk }}">
+                                    <label for="ipk" class="form-label">IPK <span class="badge bg-primary-lt ms-1">Khusus Admin</span></label>
+                                    <input type="text"
+                                        class="form-control @error('ipk') is-invalid @enderror"
+                                        id="ipk"
+                                        name="ipk"
+                                        placeholder="Contoh: 3.75 (Kosongkan jika belum ada)"
+                                        value="{{ old('ipk', ($find->ipk !== null && $find->ipk !== '-' && $find->ipk !== '') ? $find->ipk : '') }}">
+                                    <div class="form-hint">Jika belum diisi admin, IPK mahasiswa otomatis tampil sebagai <strong>-</strong>.</div>
                                 </div>
                                 <div class="mb-3">
                                     <label for="ayah" class="form-label">Nama Ayah</label>

@@ -240,6 +240,12 @@
                                     </select>
                                 </div>
                                 <div class="mb-3">
+                                    <label for="ipk_readonly" class="form-label">IPK <span class="badge bg-secondary-lt ms-1">Diisi oleh Admin</span></label>
+                                    <input type="text" class="form-control bg-light" id="ipk_readonly"
+                                        value="{{ isset($alumni) ? $alumni->display_ipk : '-' }}" readonly disabled>
+                                    <small class="text-muted">IPK hanya dapat diisi oleh Super Admin atau Admin Fakultas. Jika belum diisi, IPK bernilai <strong>-</strong>.</small>
+                                </div>
+                                <div class="mb-3">
                                     <label for="ayah" class="form-label">Nama Ayah</label>
                                     <input type="text" class="form-control" id="ayah" name="ayah"
                                         value="{{ isset($alumni->ayah) ? $alumni->ayah : '' }}">

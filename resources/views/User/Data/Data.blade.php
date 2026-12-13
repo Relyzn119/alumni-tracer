@@ -174,7 +174,7 @@
                                     </tr>
                                     <tr>
                                         <th scope="row">IPK</th>
-                                        <td>{{ $item->ipk ?? '-' }}</td>
+                                        <td>{{ $item->display_ipk }}</td>
                                     </tr>
                                     <tr>
                                         <th scope="row">Tahun Lulus</th>

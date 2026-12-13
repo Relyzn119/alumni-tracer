@@ -198,8 +198,10 @@
                                     </select>
                                 </div>
                                 <div class="mb-3">
-                                    <label for="ipk" class="form-label">IPK</label>
-                                    <input type="text" class="form-control" id="ipk" name="ipk">
+                                    <label for="ipk" class="form-label">IPK <span class="badge bg-primary-lt ms-1">Khusus Admin</span></label>
+                                    <input type="text" class="form-control @error('ipk') is-invalid @enderror" id="ipk" name="ipk"
+                                        value="{{ old('ipk') }}" placeholder="Contoh: 3.75 (Kosongkan jika belum ada)">
+                                    <div class="form-hint">Jika dikosongkan, IPK otomatis tampil sebagai <strong>-</strong>.</div>
                                 </div>
                                 <div class="mb-3">
                                     <label for="ayah" class="form-label">Nama Ayah</label>
