@@ -92,5 +92,7 @@ class DatabaseSeeder extends Seeder
             'kd_prodi' => 63,
             'prodi' => 'Komputerisasi Akuntansi',
         ]);
+
+        $this->call(TracerKuisionerSeeder::class);
     }
 }
