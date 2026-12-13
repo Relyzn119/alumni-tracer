@@ -2,10 +2,13 @@
 
 namespace App\Http\Controllers;
 
+use App\Exports\TracerAlumniExport;
 use App\Models\AlumniCareer;
+use App\Models\Prodi;
 use App\Models\TracerAlumni;
 use App\Models\TracerCategory;
 use Illuminate\Http\Request;
+use Maatwebsite\Excel\Facades\Excel;
 
 class TracerController extends Controller
 {
@@ -17,8 +20,25 @@ class TracerController extends Controller
             ->get();
 
         $categories = TracerCategory::with('questions')->orderBy('urutan')->orderBy('id')->get();
+        $prodis = Prodi::orderBy('prodi')->get();
 
-        return view('admin.tracer.index', compact('tracers', 'categories'));
+        return view('admin.tracer.index', compact('tracers', 'categories', 'prodis'));
+    }
+
+    public function exportExcel(Request $request)
+    {
+        $status = $request->input('status_approval');
+        $prodiId = $request->filled('prodi_id') ? (int) $request->input('prodi_id') : null;
+
+        $suffix = match ($status) {
+            '1' => '_approved',
+            '0' => '_pending',
+            default => '_semua',
+        };
+
+        $filename = 'data_tracer_alumni' . $suffix . '_' . date('Y-m-d') . '.xlsx';
+
+        return Excel::download(new TracerAlumniExport($status, $prodiId), $filename);
     }
 
     public function edit($id)

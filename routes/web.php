@@ -88,6 +88,7 @@ Route::middleware(['auth', 'user-access:admin'])->group(function () {
     Route::resource('jobfair', LowonganController::class);
     Route::resource('tracer-alumni', TracerController::class);
     Route::resource('kategori-berita', KategoriController::class);
+    Route::get('/admin/tracer/export-excel', [TracerController::class, 'exportExcel'])->name('admin.tracer.export');
     Route::get('/admin/tracer/{id}/approve', [App\Http\Controllers\TracerController::class, 'approve'])->name('admin.tracer.approve');
     Route::get('/admin/tracer/{id}/pending', [App\Http\Controllers\TracerController::class, 'pending'])->name('admin.tracer.pending');
 

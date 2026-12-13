@@ -25,8 +25,16 @@
 
     <div class="col-12">
         <div class="card shadow-sm">
-            <div class="card-header bg-primary-lt">
-                <h3 class="card-title text-primary"><i class="fa-solid fa-list-check me-2"></i> Daftar Pengisian Kuesioner Tracer Alumni</h3>
+            <div class="card-header bg-primary-lt d-flex justify-content-between align-items-center flex-wrap gap-2">
+                <h3 class="card-title text-primary mb-0"><i class="fa-solid fa-list-check me-2"></i> Daftar Pengisian Kuesioner Tracer Alumni</h3>
+                <div class="d-flex gap-2 flex-wrap">
+                    <a href="{{ route('admin.tracer.export') }}" class="btn btn-success btn-sm">
+                        <i class="fa-solid fa-file-excel me-1"></i> Export Excel
+                    </a>
+                    <button type="button" class="btn btn-outline-success btn-sm" data-bs-toggle="modal" data-bs-target="#exportTracerModal">
+                        <i class="fa-solid fa-filter me-1"></i> Export Filter
+                    </button>
+                </div>
             </div>
             <div class="table-responsive m-3">
                 <table class="table table-bordered table-striped" id="example" width="100%" cellspacing="0">
@@ -226,6 +234,49 @@
                         </div>
                     </div>
                 @endforeach
+
+                <!-- MODAL FILTER EXPORT EXCEL -->
+                <div class="modal fade" id="exportTracerModal" tabindex="-1" aria-hidden="true">
+                    <div class="modal-dialog modal-dialog-centered">
+                        <div class="modal-content">
+                            <div class="modal-header bg-success text-white">
+                                <h5 class="modal-title text-white">
+                                    <i class="fa-solid fa-file-excel me-2"></i> Export Data Tracer Alumni (Excel)
+                                </h5>
+                                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                            </div>
+                            <form action="{{ route('admin.tracer.export') }}" method="GET">
+                                <div class="modal-body">
+                                    <div class="mb-3">
+                                        <label for="export_status_approval" class="form-label">Status Verifikasi</label>
+                                        <select name="status_approval" id="export_status_approval" class="form-select">
+                                            <option value="">Semua Status (Approved &amp; Pending)</option>
+                                            <option value="1">Hanya Approved</option>
+                                            <option value="0">Hanya Pending</option>
+                                        </select>
+                                    </div>
+                                    <div class="mb-0">
+                                        <label for="export_prodi_id" class="form-label">Program Studi</label>
+                                        <select name="prodi_id" id="export_prodi_id" class="form-select">
+                                            <option value="">Semua Program Studi</option>
+                                            @if (isset($prodis))
+                                                @foreach ($prodis as $prodi)
+                                                    <option value="{{ $prodi->id }}">{{ $prodi->prodi }}</option>
+                                                @endforeach
+                                            @endif
+                                        </select>
+                                    </div>
+                                </div>
+                                <div class="modal-footer">
+                                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Batal</button>
+                                    <button type="submit" class="btn btn-success">
+                                        <i class="fa-solid fa-download me-1"></i> Download Excel (.xlsx)
+                                    </button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
 
             </div>
         </div>

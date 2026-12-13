@@ -264,5 +264,26 @@ class TracerKuisionerTest extends TestCase
         $adminTracerPage->assertSee('BPJS Kesehatan');
         $adminTracerPage->assertSee('Bonus Tahunan');
         $adminTracerPage->assertSee('Hybrid');
+        $adminTracerPage->assertSee(route('admin.tracer.export'));
+
+        // 8. Admin exports Tracer Alumni Excel (.xlsx) and non-admin is blocked
+        $this->actingAs($alumniUser)
+            ->get(route('admin.tracer.export'))
+            ->assertStatus(401);
+
+        $exportResponse = $this->actingAs($admin)->get(route('admin.tracer.export'));
+        $exportResponse->assertStatus(200);
+        $exportResponse->assertDownload('data_tracer_alumni_semua_' . date('Y-m-d') . '.xlsx');
+
+        $exportInstance = new \App\Exports\TracerAlumniExport();
+        $headings = $exportInstance->headings();
+        $rows = $exportInstance->array();
+
+        $this->assertContains('NPM', $headings);
+        $this->assertContains('Fasilitas Kerja yang Diterima', $headings);
+        $this->assertCount(1, $rows);
+        $this->assertContains('20230001', $rows[0]);
+        $this->assertContains('BPJS Kesehatan, Bonus Tahunan', $rows[0]);
+        $this->assertContains('Hybrid', $rows[0]);
     }
 }
