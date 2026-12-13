@@ -111,64 +111,107 @@
                 <!-- MODAL DETAIL REVIEW -->
                 @foreach ($tracers as $item)
                     <div class="modal fade" id="detailTracer{{ $item->id }}" tabindex="-1" aria-hidden="true">
-                        <div class="modal-dialog modal-lg modal-dialog-centered">
+                        <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
                             <div class="modal-content">
                                 <div class="modal-header bg-primary text-white">
-                                    <h5 class="modal-title text-white"><i class="fa-solid fa-clipboard-check me-2"></i> Detail Pengisian Tracer Study - {{ $item->alumni->nama ?? '-' }}</h5>
+                                    <h5 class="modal-title text-white">
+                                        <i class="fa-solid fa-clipboard-check me-2"></i>
+                                        Detail Pengisian Tracer Study - {{ $item->alumni->nama ?? '-' }}
+                                    </h5>
                                     <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
                                 </div>
+
+                                <div class="border-bottom bg-light px-3 pt-2">
+                                    <ul class="nav nav-tabs card-header-tabs" role="tablist">
+                                        <li class="nav-item" role="presentation">
+                                            <button class="nav-link active fw-semibold"
+                                                    id="btn-tab-utama-{{ $item->id }}"
+                                                    data-bs-toggle="tab"
+                                                    data-bs-target="#tab-utama-{{ $item->id }}"
+                                                    type="button"
+                                                    role="tab"
+                                                    aria-controls="tab-utama-{{ $item->id }}"
+                                                    aria-selected="true">
+                                                <i class="fa-solid fa-id-card me-1"></i> Data Utama
+                                            </button>
+                                        </li>
+                                        <li class="nav-item" role="presentation">
+                                            <button class="nav-link fw-semibold"
+                                                    id="btn-tab-kuisioner-{{ $item->id }}"
+                                                    data-bs-toggle="tab"
+                                                    data-bs-target="#tab-kuisioner-{{ $item->id }}"
+                                                    type="button"
+                                                    role="tab"
+                                                    aria-controls="tab-kuisioner-{{ $item->id }}"
+                                                    aria-selected="false">
+                                                <i class="fa-solid fa-list-check me-1"></i> Data Kuisioner
+                                            </button>
+                                        </li>
+                                    </ul>
+                                </div>
+
                                 <div class="modal-body">
-                                    <h5 class="fw-bold text-primary">A. Data Kontak / Identitas Tambahan</h5>
-                                    <table class="table table-bordered mb-4">
-                                        <tr><th width="30%">NIK</th><td>{{ $item->nik ?? '-' }}</td></tr>
-                                        <tr><th>NPWP</th><td>{{ $item->npwp ?? '-' }}</td></tr>
-                                        <tr><th>No. HP / Whatsapp</th><td>{{ $item->no_hp ?? '-' }}</td></tr>
-                                    </table>
+                                    <div class="tab-content">
+                                        <!-- TAB 1: DATA UTAMA -->
+                                        <div class="tab-pane fade show active" id="tab-utama-{{ $item->id }}" role="tabpanel" aria-labelledby="btn-tab-utama-{{ $item->id }}">
+                                            <h5 class="fw-bold text-primary">A. Data Kontak / Identitas Tambahan</h5>
+                                            <table class="table table-bordered mb-4">
+                                                <tr><th width="30%">NIK</th><td>{{ $item->nik ?? '-' }}</td></tr>
+                                                <tr><th>NPWP</th><td>{{ $item->npwp ?? '-' }}</td></tr>
+                                                <tr><th>No. HP / Whatsapp</th><td>{{ $item->no_hp ?? '-' }}</td></tr>
+                                            </table>
 
-                                    <h5 class="fw-bold text-primary">B. Karir & Pekerjaan Saat Ini</h5>
-                                    <table class="table table-bordered mb-4">
-                                        <tr><th width="30%">Status Utama</th><td><strong>{{ $status_text[$item->f8_status] ?? '-' }}</strong></td></tr>
-                                        <tr><th>Nama Perusahaan / Instansi</th><td>{{ $item->f5c_nama_instansi ?? '-' }}</td></tr>
-                                        <tr><th>Tingkat Tempat Kerja</th><td>{{ $item->f5d_tingkat_instansi ?? '-' }}</td></tr>
-                                        <tr><th>Lokasi Kerja</th><td>{{ $item->f5a1_provinsi ?? '-' }} {{ $item->f5a2_kabupaten ? '('.$item->f5a2_kabupaten.')' : '' }}</td></tr>
-                                        <tr><th>Estimasi Pendapatan</th><td>Rp {{ number_format($item->f505_gaji ?? 0, 0, ',', '.') }}</td></tr>
-                                    </table>
+                                            <h5 class="fw-bold text-primary">B. Karir &amp; Pekerjaan Saat Ini</h5>
+                                            <table class="table table-bordered mb-4">
+                                                <tr><th width="30%">Status Utama</th><td><strong>{{ $status_text[$item->f8_status] ?? '-' }}</strong></td></tr>
+                                                <tr><th>Nama Perusahaan / Instansi</th><td>{{ $item->f5c_nama_instansi ?? '-' }}</td></tr>
+                                                <tr><th>Tingkat Tempat Kerja</th><td>{{ $item->f5d_tingkat_instansi ?? '-' }}</td></tr>
+                                                <tr><th>Lokasi Kerja</th><td>{{ $item->f5a1_provinsi ?? '-' }} {{ $item->f5a2_kabupaten ? '('.$item->f5a2_kabupaten.')' : '' }}</td></tr>
+                                                <tr><th>Estimasi Pendapatan</th><td>Rp {{ number_format($item->f505_gaji ?? 0, 0, ',', '.') }}</td></tr>
+                                            </table>
 
-                                    <h5 class="fw-bold text-primary">C. Studi Lanjut (Jika Ada)</h5>
-                                    <table class="table table-bordered mb-4">
-                                        <tr><th width="30%">Perguruan Tinggi</th><td>{{ $item->f18b_perguruan_tinggi ?? '-' }}</td></tr>
-                                        <tr><th>Program Studi</th><td>{{ $item->f18c_prodi ?? '-' }}</td></tr>
-                                    </table>
+                                            <h5 class="fw-bold text-primary">C. Studi Lanjut (Jika Ada)</h5>
+                                            <table class="table table-bordered mb-0">
+                                                <tr><th width="30%">Perguruan Tinggi</th><td>{{ $item->f18b_perguruan_tinggi ?? '-' }}</td></tr>
+                                                <tr><th>Program Studi</th><td>{{ $item->f18c_prodi ?? '-' }}</td></tr>
+                                            </table>
+                                        </div>
 
-                                    @if (isset($categories) && $categories->isNotEmpty())
-                                        <h5 class="fw-bold text-primary">D. Seluruh Jawaban Kuisioner Dinamis</h5>
-                                        @foreach ($categories as $cat)
-                                            @if ($cat->questions->isNotEmpty())
-                                                <div class="mb-3">
-                                                    <div class="fw-semibold text-dark mb-1">{{ $cat->judul }}</div>
-                                                    <table class="table table-sm table-bordered mb-2">
-                                                        @foreach ($cat->questions as $q)
-                                                            @php $ans = $item->getAnswer($q->field_key); @endphp
-                                                            @if ($ans !== null && $ans !== '' && $ans !== [])
-                                                                <tr>
-                                                                    <th width="40%">{{ $q->label }}</th>
-                                                                    <td>
-                                                                        @if (is_array($ans))
-                                                                            <pre class="mb-0 small">{{ json_encode($ans, JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT) }}</pre>
-                                                                        @elseif ($q->tipe_field === 'file')
-                                                                            <a href="{{ asset('dokumen/tracer/' . $ans) }}" target="_blank">{{ $ans }}</a>
-                                                                        @else
-                                                                            {{ $ans }}
-                                                                        @endif
-                                                                    </td>
-                                                                </tr>
-                                                            @endif
-                                                        @endforeach
-                                                    </table>
+                                        <!-- TAB 2: DATA KUISIONER -->
+                                        <div class="tab-pane fade" id="tab-kuisioner-{{ $item->id }}" role="tabpanel" aria-labelledby="btn-tab-kuisioner-{{ $item->id }}">
+                                            @if (isset($categories) && $categories->isNotEmpty())
+                                                @foreach ($categories as $cat)
+                                                    @if ($cat->questions->isNotEmpty())
+                                                        <div class="card mb-3 border">
+                                                            <div class="card-header py-2 {{ $cat->header_css_class }}">
+                                                                <h6 class="card-title mb-0">
+                                                                    <i class="{{ $cat->ikon ?: 'fa-solid fa-clipboard-list' }} me-2"></i>
+                                                                    {{ $cat->judul }}
+                                                                </h6>
+                                                            </div>
+                                                            <div class="table-responsive">
+                                                                <table class="table table-sm table-bordered mb-0 align-middle">
+                                                                    @foreach ($cat->questions as $q)
+                                                                        @php $ans = $item->getAnswer($q->field_key); @endphp
+                                                                        <tr>
+                                                                            <th width="38%" class="bg-light-subtle">{{ $q->label }}</th>
+                                                                            <td>
+                                                                                @include('admin.tracer._answer_value', ['q' => $q, 'ans' => $ans])
+                                                                            </td>
+                                                                        </tr>
+                                                                    @endforeach
+                                                                </table>
+                                                            </div>
+                                                        </div>
+                                                    @endif
+                                                @endforeach
+                                            @else
+                                                <div class="text-center text-muted py-4">
+                                                    Belum ada data kuisioner tersedia.
                                                 </div>
                                             @endif
-                                        @endforeach
-                                    @endif
+                                        </div>
+                                    </div>
                                 </div>
                                 <div class="modal-footer">
                                     <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Tutup</button>

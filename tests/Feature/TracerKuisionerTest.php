@@ -255,5 +255,14 @@ class TracerKuisionerTest extends TestCase
             'perusahaan' => 'PT. Teknologi Nusantara',
             'is_current' => 1,
         ]);
+
+        // 7. Admin previews tracer entry and sees "Data Utama" and "Data Kuisioner" tabs with formatted answers
+        $adminTracerPage = $this->actingAs($admin)->get(route('tracer-alumni.index'));
+        $adminTracerPage->assertStatus(200);
+        $adminTracerPage->assertSee('Data Utama');
+        $adminTracerPage->assertSee('Data Kuisioner');
+        $adminTracerPage->assertSee('BPJS Kesehatan');
+        $adminTracerPage->assertSee('Bonus Tahunan');
+        $adminTracerPage->assertSee('Hybrid');
     }
 }
