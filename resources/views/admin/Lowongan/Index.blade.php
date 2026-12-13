@@ -80,8 +80,9 @@
                         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                     </div>
                     <div class="modal-body">
-                        <div class="d-flex gap-5">
-                            <table class="table table-bordered table-hover">
+                        <div class="row g-3">
+                            <div class="col-lg-6">
+                                <table class="table table-bordered table-hover mb-0">
                                 <tr>
                                     <th>Nama</th>
                                     <td>{{ $item->nama }}</td>
@@ -110,15 +111,18 @@
                                     <th>Email</th>
                                     <td>{{ $item->email }}</td>
                                 </tr>
-                            </table>
-                            <table class="table table-bordered">
-                                <tr>
-                                    <th>Kualfikasi</th>
-                                    <td>
-                                        {!! $item->kualifikasi !!}
-                                    </td>
-                                </tr>
-                            </table>
+                                </table>
+                            </div>
+                            <div class="col-lg-6">
+                                <table class="table table-bordered mb-0">
+                                    <tr>
+                                        <th width="30%">Kualifikasi</th>
+                                        <td>
+                                            {!! $item->kualifikasi !!}
+                                        </td>
+                                    </tr>
+                                </table>
+                            </div>
                         </div>
                     </div>
                     <div class="modal-footer">

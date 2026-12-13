@@ -207,7 +207,7 @@
                                         </span>
                                     </td>
                                     <td><span
-                                            class="{{ $item->status == 1 ? 'text-teal bg-teal-lt' : 'text-danger bg-red-lt' }}  p-1  font-weight-bold rounded ">{{ $item->status == 1 ? 'Approved' : 'Pending' }}</span>
+                                            class="{{ $item->status == 1 ? 'text-teal bg-teal-lt' : 'text-danger bg-red-lt' }} p-1 fw-bold rounded">{{ $item->status == 1 ? 'Approved' : 'Pending' }}</span>
                                     </td>
                                     <td class="d-flex">
                                         <!-- Button trigger modal detail -->
@@ -248,33 +248,38 @@
                         <!-- Modal Detail -->
                         <div class="modal fade" id="detail{{ $item->id }}" tabindex="-1"
                             aria-labelledby="exampleModalLabel" aria-hidden="true">
-                            <div class="modal-dialog modal-xl modal-dialog-centered">
+                            <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
                                 <div class="modal-content">
-                                    <div class="card">
-                                        <div class="card-header">
-                                            <ul class="nav nav-tabs card-header-tabs nav-fill" data-bs-toggle="tabs">
-                                                <li class="nav-item">
-                                                    <a href="#profile-{{ $item->id }}" class="nav-link active"
-                                                        data-bs-toggle="tab">
-                                                        <i class="fa-regular fa-user me-2"></i> Profil
-                                                    </a>
-                                                </li>
-                                                <li class="nav-item">
-                                                    <a href="#history-{{ $item->id }}" class="nav-link"
-                                                        data-bs-toggle="tab">
-                                                        <i class="fa-solid fa-user-graduate me-2"></i> Riwayat Perkuliahan
-                                                    </a>
-                                                </li>
-                                                <li class="nav-item">
-                                                    <a href="#file-{{ $item->id }}" class="nav-link"
-                                                        data-bs-toggle="tab">
-                                                        <i class="fa-solid fa-paperclip me-2"></i> Berkas
-                                                    </a>
-                                                </li>
-                                            </ul>
-                                        </div>
-                                        <div class="card-body">
-                                            <div class="tab-content">
+                                    <div class="modal-header pb-0 border-bottom-0">
+                                        <h5 class="modal-title fw-bold">
+                                            <i class="fa-solid fa-user-graduate me-2 text-primary"></i>Detail Alumni - {{ $item->nama }}
+                                        </h5>
+                                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                                    </div>
+                                    <div class="px-3 pt-2 border-bottom">
+                                        <ul class="nav nav-tabs card-header-tabs nav-fill" data-bs-toggle="tabs">
+                                            <li class="nav-item">
+                                                <a href="#profile-{{ $item->id }}" class="nav-link active"
+                                                    data-bs-toggle="tab">
+                                                    <i class="fa-regular fa-user me-2"></i> Profil
+                                                </a>
+                                            </li>
+                                            <li class="nav-item">
+                                                <a href="#history-{{ $item->id }}" class="nav-link"
+                                                    data-bs-toggle="tab">
+                                                    <i class="fa-solid fa-user-graduate me-2"></i> Riwayat Perkuliahan
+                                                </a>
+                                            </li>
+                                            <li class="nav-item">
+                                                <a href="#file-{{ $item->id }}" class="nav-link"
+                                                    data-bs-toggle="tab">
+                                                    <i class="fa-solid fa-paperclip me-2"></i> Berkas
+                                                </a>
+                                            </li>
+                                        </ul>
+                                    </div>
+                                    <div class="modal-body">
+                                        <div class="tab-content">
                                                 <!-- Tab Profil -->
                                                 <div class="tab-pane active show" id="profile-{{ $item->id }}">
                                                     <div class="row">
@@ -463,7 +468,6 @@
                                                         </tbody>
                                                     </table>
                                                 </div>
-                                            </div>
                                         </div>
                                     </div>
                                     <div class="modal-footer">

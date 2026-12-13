@@ -113,8 +113,8 @@
         }
 
         @keyframes adminFadeIn {
-            from { opacity: 0; transform: translateY(6px); }
-            to { opacity: 1; transform: translateY(0); }
+            from { opacity: 0; }
+            to { opacity: 1; }
         }
 
         .page-body .page-header .page-title {
@@ -128,7 +128,7 @@
             border-radius: 14px;
             border: 1px solid var(--tblr-border-color, rgba(98, 105, 118, 0.16));
             box-shadow: 0 4px 16px -6px rgba(15, 23, 42, 0.08);
-            transition: border-color 0.22s ease, box-shadow 0.25s ease, transform 0.22s ease;
+            transition: border-color 0.22s ease, box-shadow 0.25s ease;
         }
 
         .page-body .card:not(.modal .card)::before {
@@ -154,11 +154,6 @@
         .page-body .card:not(.modal .card):hover {
             border-color: rgba(32, 107, 196, 0.35);
             box-shadow: 0 12px 26px -10px rgba(15, 23, 42, 0.14);
-        }
-
-        .page-body .card > * {
-            position: relative;
-            z-index: 1;
         }
 
         .page-body .card-header {
@@ -211,11 +206,28 @@
             box-shadow: 0 0 0 3px rgba(32, 107, 196, 0.15);
         }
 
+        .modal {
+            z-index: 1055;
+        }
+
+        .modal-backdrop {
+            z-index: 1050;
+        }
+
         .modal-content {
             border-radius: 16px;
-            overflow: hidden;
             border: 1px solid var(--tblr-border-color, rgba(98, 105, 118, 0.2));
             box-shadow: 0 24px 48px -12px rgba(15, 23, 42, 0.28);
+        }
+
+        .modal-dialog-scrollable .modal-body {
+            max-height: calc(100vh - 180px);
+            overflow-y: auto;
+        }
+
+        .modal .card {
+            box-shadow: none;
+            border: 0;
         }
 
         .dataTables_wrapper .dt-search input,
@@ -539,6 +551,14 @@
                 responsive: true
             });
         }
+
+        // Move any nested modal to <body> on open so parent .card / .table-responsive never clips it
+        document.addEventListener('show.bs.modal', function(e) {
+            const modal = e.target;
+            if (modal && modal.parentElement !== document.body) {
+                document.body.appendChild(modal);
+            }
+        });
 
         // Cursor spotlight effect across all admin cards
         document.addEventListener('mousemove', function(e) {

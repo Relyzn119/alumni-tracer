@@ -176,7 +176,7 @@
                         <!-- Modal Detail -->
                         <div class="modal fade" id="detail{{ $item->id }}" tabindex="-1"
                             aria-labelledby="exampleModalLabel" aria-hidden="true">
-                            <div class="modal-dialog modal-xl modal-dialog-centered">
+                            <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
                                 <div class="modal-content">
                                     <div class="card">
                                         <div class="card-header">

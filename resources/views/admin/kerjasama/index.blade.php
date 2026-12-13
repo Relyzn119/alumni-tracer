@@ -84,15 +84,16 @@
         <!-- Modal -->
         <div class="modal fade" id="detail{{ $item->id }}" tabindex="-1" aria-labelledby="exampleModalLabel"
             aria-hidden="true">
-            <div class="modal-dialog modal-dialog-centered modal-lg">
+            <div class="modal-dialog modal-dialog-centered modal-lg modal-dialog-scrollable">
                 <div class="modal-content">
                     <div class="modal-header">
                         <h1 class="modal-title fs-2" id="exampleModalLabel">Detail Kerjasama</h1>
                         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                     </div>
                     <div class="modal-body">
-                        <div class="d-flex gap-5">
-                            <table class="table table-bordered table-hover">
+                        <div class="row g-3 align-items-start">
+                            <div class="col-md-8">
+                                <table class="table table-bordered table-hover mb-0">
                                 <tr>
                                     <th>Nama Instansi</th>
                                     <td>{{ $item->instansi }}</td>
@@ -120,13 +121,12 @@
                                             download="{{ $item->file }}" class="btn btn-danger btn-sm"><i
                                                 class="fa-solid fa-download me-2"></i>File</a></td>
                                 </tr>
-                            </table>
-                            <table>
-                                <td>
-                                    <img src="{{ asset('images/logo_instansi/' . $item->foto) }}" alt="Logo Instansi"
-                                        class="img-fluid" style="max-width: 150px; height: auto;">
-                                </td>
-                            </table>
+                                </table>
+                            </div>
+                            <div class="col-md-4 text-center">
+                                <img src="{{ asset('images/logo_instansi/' . $item->foto) }}" alt="Logo Instansi"
+                                    class="img-fluid rounded border p-2" style="max-width: 160px; height: auto;">
+                            </div>
                         </div>
                     </div>
                     <div class="modal-footer">

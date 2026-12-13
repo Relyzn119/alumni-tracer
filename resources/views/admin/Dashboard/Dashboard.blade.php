@@ -20,7 +20,6 @@
         transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1),
                     box-shadow 0.25s cubic-bezier(0.22, 1, 0.36, 1),
                     border-color 0.25s ease;
-        overflow: hidden;
     }
 
     /* Cursor-tracking spotlight glow */
@@ -28,6 +27,7 @@
         content: "";
         position: absolute;
         inset: 0;
+        border-radius: inherit;
         pointer-events: none;
         opacity: 0;
         transition: opacity 0.3s ease;
@@ -36,7 +36,7 @@
             rgba(32, 107, 196, 0.11),
             transparent 65%
         );
-        z-index: 1;
+        z-index: 0;
     }
 
     .dash-card:hover::before {
@@ -47,11 +47,6 @@
         transform: translateY(-4px);
         box-shadow: 0 14px 30px -12px rgba(15, 23, 42, 0.18);
         border-color: rgba(32, 107, 196, 0.45);
-    }
-
-    .dash-card > * {
-        position: relative;
-        z-index: 2;
     }
 
     .dash-avatar {
@@ -594,7 +589,6 @@
                     { name: 'Approved', data: prodiData.map(item => Number(item.approved)) },
                     { name: 'Pending', data: prodiData.map(item => Number(item.pending)) }
                 ],
-                chartOptions: {},
                 xaxis: {
                     categories: prodiData.map(item => item.nama_prodi),
                 },
