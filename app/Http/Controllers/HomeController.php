@@ -73,10 +73,68 @@ class HomeController extends Controller
         $yearstahunmasuk  = $mahasiwa_pertahun_masuk->pluck('tahun_masuk');
         $countstahunmasuk = $mahasiwa_pertahun_masuk->pluck('jumlah');
 
+        // Total alumni per fakultas (approved, pending, total)
+        $alumniPerFakultas = Alumni::select(
+            'fakultas',
+            DB::raw('COUNT(*) as total'),
+            DB::raw('SUM(CASE WHEN status = 1 THEN 1 ELSE 0 END) as approved'),
+            DB::raw('SUM(CASE WHEN status = 0 THEN 1 ELSE 0 END) as pending')
+        )
+            ->groupBy('fakultas')
+            ->get()
+            ->map(function ($row) {
+                return (object) [
+                    'nama_fakultas' => trim((string) $row->fakultas) !== '' ? $row->fakultas : 'Belum Diisi',
+                    'total'         => (int) $row->total,
+                    'approved'      => (int) $row->approved,
+                    'pending'       => (int) $row->pending,
+                ];
+            })
+            ->groupBy('nama_fakultas')
+            ->map(function ($items, $name) {
+                return (object) [
+                    'nama_fakultas' => $name,
+                    'total'         => $items->sum('total'),
+                    'approved'      => $items->sum('approved'),
+                    'pending'       => $items->sum('pending'),
+                ];
+            })
+            ->sortByDesc('total')
+            ->values();
+
+        // Total alumni per program studi (termasuk prodi yang belum memiliki alumni)
+        $alumniPerProdi = DB::table('prodis')
+            ->leftJoin('alumnis', 'prodis.id', '=', 'alumnis.prodi')
+            ->select(
+                'prodis.id',
+                'prodis.kd_prodi',
+                'prodis.prodi as nama_prodi',
+                DB::raw('COUNT(alumnis.id) as total'),
+                DB::raw('SUM(CASE WHEN alumnis.status = 1 THEN 1 ELSE 0 END) as approved'),
+                DB::raw('SUM(CASE WHEN alumnis.status = 0 THEN 1 ELSE 0 END) as pending')
+            )
+            ->groupBy('prodis.id', 'prodis.kd_prodi', 'prodis.prodi')
+            ->orderByDesc('total')
+            ->orderBy('prodis.prodi')
+            ->get()
+            ->map(function ($row) {
+                return (object) [
+                    'id'         => $row->id,
+                    'kd_prodi'   => $row->kd_prodi,
+                    'nama_prodi' => $row->nama_prodi,
+                    'total'      => (int) $row->total,
+                    'approved'   => (int) $row->approved,
+                    'pending'    => (int) $row->pending,
+                ];
+            });
+
+        $approvedAlumni = Alumni::where('status', 1)->count();
+
         return view('admin.Dashboard.Dashboard', compact([
-            'labels', 'years', 'values', 'mahasiswa', 'alumni', 'pending', 'user',
+            'labels', 'years', 'values', 'mahasiswa', 'alumni', 'pending', 'user', 'approvedAlumni',
             'categories', 'data', 'province_names', 'province_years', 'province_values',
             'yearstahunmasuk', 'countstahunmasuk', 'faculties', 'province_faculties',
+            'alumniPerFakultas', 'alumniPerProdi',
         ]));
     }
 
